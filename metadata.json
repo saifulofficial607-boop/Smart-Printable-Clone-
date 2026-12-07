@@ -1,0 +1,6 @@
+{
+  "name": "Smart Printable",
+  "description": "Combine multiple lecture PDFs, clean dark smart-board backgrounds, and format 1 to 30 slides per A4 sheet with crisp B&W print optimization, blank note insertion, and direct printing.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

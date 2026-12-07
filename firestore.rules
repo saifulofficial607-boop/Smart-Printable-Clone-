@@ -1,0 +1,251 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Hardened Global Primitives ---
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidDeviceHash(id) {
+      return id is string && id.size() == 64 && id.matches('^[a-f0-9]{64}$');
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        (request.auth.token.email == 'smartprintableofficial@gmail.com' &&
+         request.auth.token.email_verified == true) ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    // --- Validation Blueprints ---
+    function isValidUserAccount(data, userId) {
+      return data.keys().hasAll([
+               'userId', 'email', 'displayName',
+               'freeConversionsLeft', 'totalConversions', 'premiumUntilMs',
+               'createdAt', 'updatedAt'
+             ]) &&
+             data.keys().hasOnly([
+               'userId', 'email', 'displayName',
+               'freeConversionsLeft', 'totalConversions', 'premiumUntilMs',
+               'createdAt', 'updatedAt'
+             ]) &&
+             data.userId is string && data.userId == userId &&
+             data.email is string && data.email.size() <= 160 &&
+             data.displayName is string && data.displayName.size() <= 100 &&
+             data.freeConversionsLeft is int && data.freeConversionsLeft >= 0 && data.freeConversionsLeft <= 100 &&
+             data.totalConversions is int && data.totalConversions >= 0 && data.totalConversions <= 1000000 &&
+             data.premiumUntilMs is int && data.premiumUntilMs >= 0 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidDeviceQuota(data, deviceHash) {
+      return data.keys().hasAll([
+               'deviceHash', 'freeConversionsUsed', 'firstUid', 'lastUid',
+               'createdAt', 'updatedAt'
+             ]) &&
+             data.keys().hasOnly([
+               'deviceHash', 'freeConversionsUsed', 'firstUid', 'lastUid',
+               'createdAt', 'updatedAt'
+             ]) &&
+             data.deviceHash is string && data.deviceHash == deviceHash &&
+             data.freeConversionsUsed is int && data.freeConversionsUsed >= 0 && data.freeConversionsUsed <= 2 &&
+             data.firstUid is string && isValidId(data.firstUid) &&
+             data.lastUid is string && isValidId(data.lastUid) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidPaymentRequest(data) {
+      return data.keys().hasAll([
+               'userId', 'userEmail', 'userName',
+               'amountInr', 'durationDays', 'proofImageBase64',
+               'status', 'createdAt', 'updatedAt'
+             ]) &&
+             data.keys().hasOnly([
+               'userId', 'userEmail', 'userName',
+               'amountInr', 'durationDays', 'proofImageBase64',
+               'status', 'rejectionReason', 'createdAt', 'updatedAt', 'decidedAt'
+             ]) &&
+             data.userId is string && isValidId(data.userId) &&
+             data.userEmail is string && data.userEmail.size() <= 160 &&
+             data.userName is string && data.userName.size() <= 100 &&
+             data.amountInr is int && data.amountInr >= 1 && data.amountInr <= 10000 &&
+             data.durationDays is int && data.durationDays >= 1 && data.durationDays <= 365 &&
+             data.proofImageBase64 is string && data.proofImageBase64.size() >= 100 && data.proofImageBase64.size() <= 260000 &&
+             data.status in ['pending', 'approved', 'rejected'] &&
+             (!('rejectionReason' in data) || (data.rejectionReason is string && data.rejectionReason.size() <= 200)) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time &&
+             (!('decidedAt' in data) || (data.decidedAt is timestamp && data.decidedAt <= request.time));
+    }
+
+    function isValidAppConfig(data) {
+      return data.keys().hasAll([
+               'upiId', 'payeeName', 'priceInr', 'originalPriceInr',
+               'durationDays', 'freePageLimit', 'premiumPageLimit',
+               'supportEmail', 'updatedAt'
+             ]) &&
+             data.keys().hasOnly([
+               'upiId', 'payeeName', 'priceInr', 'originalPriceInr',
+               'durationDays', 'freePageLimit', 'premiumPageLimit',
+               'supportEmail', 'customQrBase64', 'updatedAt'
+             ]) &&
+             data.upiId is string && data.upiId.size() >= 3 && data.upiId.size() <= 100 &&
+             data.payeeName is string && data.payeeName.size() >= 1 && data.payeeName.size() <= 60 &&
+             data.priceInr is int && data.priceInr >= 1 && data.priceInr <= 9999 &&
+             data.originalPriceInr is int && data.originalPriceInr >= 1 && data.originalPriceInr <= 9999 &&
+             data.durationDays is int && data.durationDays >= 1 && data.durationDays <= 365 &&
+             data.freePageLimit is int && data.freePageLimit >= 1 && data.freePageLimit <= 1000 &&
+             data.premiumPageLimit is int && data.premiumPageLimit >= 1 && data.premiumPageLimit <= 2000 &&
+             data.supportEmail is string && data.supportEmail.size() >= 3 && data.supportEmail.size() <= 120 &&
+             (!('customQrBase64' in data) || (data.customQrBase64 is string && data.customQrBase64.size() <= 260000)) &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    // --- /users/{userId} ---
+    match /users/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && (request.auth.uid == userId || isAdmin());
+      allow list: if isAdmin();
+
+      allow create: if isSignedIn() &&
+                       isValidId(userId) &&
+                       request.auth.uid == userId &&
+                       isValidUserAccount(incoming(), userId) &&
+                       incoming().freeConversionsLeft == 2 &&
+                       incoming().totalConversions == 0 &&
+                       incoming().premiumUntilMs == 0;
+
+      allow update: if isSignedIn() &&
+                       isValidId(userId) &&
+                       isValidUserAccount(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt && (
+                         // Tier 1: Admin grants/extends Premium or adjusts credits
+                         (isAdmin() &&
+                          incoming().diff(existing()).affectedKeys().hasOnly(['premiumUntilMs', 'freeConversionsLeft', 'updatedAt'])) ||
+                         // Tier 2a: Owner consumes 1 free conversion credit (must have > 0 left)
+                         (request.auth.uid == userId &&
+                          incoming().diff(existing()).affectedKeys().hasOnly(['freeConversionsLeft', 'totalConversions', 'updatedAt']) &&
+                          incoming().freeConversionsLeft == existing().freeConversionsLeft - 1 &&
+                          incoming().totalConversions == existing().totalConversions + 1 &&
+                          incoming().premiumUntilMs == existing().premiumUntilMs) ||
+                         // Tier 2b: Active Premium owner logs a conversion (free quota untouched)
+                         (request.auth.uid == userId &&
+                          existing().premiumUntilMs > request.time.toMillis() &&
+                          incoming().diff(existing()).affectedKeys().hasOnly(['totalConversions', 'updatedAt']) &&
+                          incoming().totalConversions == existing().totalConversions + 1 &&
+                          incoming().freeConversionsLeft == existing().freeConversionsLeft &&
+                          incoming().premiumUntilMs == existing().premiumUntilMs) ||
+                         // Tier 2c: Owner refreshes displayName / email from Google profile
+                         (request.auth.uid == userId &&
+                          incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'email', 'updatedAt']) &&
+                          incoming().freeConversionsLeft == existing().freeConversionsLeft &&
+                          incoming().totalConversions == existing().totalConversions &&
+                          incoming().premiumUntilMs == existing().premiumUntilMs)
+                       );
+
+      allow delete: if false;
+    }
+
+    // --- /devices/{deviceHash} ---
+    // Device-level anti-abuse registry preventing multi-Gmail free trial farming on the same phone.
+    // Monotonically increments from 0 -> 1 -> 2; never decrements or deletes by clients.
+    match /devices/{deviceHash} {
+      allow get: if isSignedIn() && isValidDeviceHash(deviceHash);
+      allow list: if isAdmin();
+
+      allow create: if isSignedIn() &&
+                       isValidDeviceHash(deviceHash) &&
+                       isValidDeviceQuota(incoming(), deviceHash) &&
+                       incoming().firstUid == request.auth.uid &&
+                       incoming().lastUid == request.auth.uid &&
+                       incoming().freeConversionsUsed in [0, 1];
+
+      allow update: if isSignedIn() &&
+                       isValidDeviceHash(deviceHash) &&
+                       isValidDeviceQuota(incoming(), deviceHash) &&
+                       incoming().deviceHash == existing().deviceHash &&
+                       incoming().firstUid == existing().firstUid &&
+                       incoming().createdAt == existing().createdAt && (
+                         isAdmin() ||
+                         (incoming().diff(existing()).affectedKeys().hasOnly(['freeConversionsUsed', 'lastUid', 'updatedAt']) &&
+                          incoming().freeConversionsUsed == existing().freeConversionsUsed + 1 &&
+                          incoming().freeConversionsUsed <= 2 &&
+                          incoming().lastUid == request.auth.uid)
+                       );
+
+      allow delete: if false;
+    }
+
+    // --- /paymentRequests/{requestId} ---
+    match /paymentRequests/{requestId} {
+      allow get: if isSignedIn() && isValidId(requestId) && (isAdmin() || existing().userId == request.auth.uid);
+      allow list: if isSignedIn() && (isAdmin() || resource.data.userId == request.auth.uid);
+
+      allow create: if isSignedIn() &&
+                       isValidId(requestId) &&
+                       isValidPaymentRequest(incoming()) &&
+                       incoming().userId == request.auth.uid &&
+                       incoming().status == 'pending' &&
+                       !('decidedAt' in incoming()) &&
+                       (!('rejectionReason' in incoming()) || incoming().rejectionReason == '');
+
+      allow update: if isSignedIn() &&
+                       isValidId(requestId) &&
+                       isAdmin() &&
+                       isValidPaymentRequest(incoming()) &&
+                       existing().status != 'approved' &&
+                       incoming().userId == existing().userId &&
+                       incoming().userEmail == existing().userEmail &&
+                       incoming().userName == existing().userName &&
+                       incoming().amountInr == existing().amountInr &&
+                       incoming().durationDays == existing().durationDays &&
+                       incoming().proofImageBase64 == existing().proofImageBase64 &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().status in ['approved', 'rejected'] &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['status', 'rejectionReason', 'decidedAt', 'updatedAt']);
+
+      allow delete: if false;
+    }
+
+    // --- /appConfig/{configId} ---
+    match /appConfig/{configId} {
+      allow get: if isSignedIn() && configId == 'pricing';
+      allow list: if false;
+
+      allow create, update: if isSignedIn() &&
+                               configId == 'pricing' &&
+                               isAdmin() &&
+                               isValidAppConfig(incoming());
+
+      allow delete: if false;
+    }
+
+    // --- /admins/{adminUid} ---
+    match /admins/{adminUid} {
+      allow get: if isSignedIn() && isValidId(adminUid) && (request.auth.uid == adminUid || isAdmin());
+      allow list, create, update, delete: if false;
+    }
+  }
+}

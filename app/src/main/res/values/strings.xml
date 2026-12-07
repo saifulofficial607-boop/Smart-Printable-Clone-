@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Smart Printable</string>
+    <string name="app_tagline">Multi-Slide Notes &amp; Backlog Studio</string>
+    <string name="nav_home">Home</string>
+    <string name="nav_files">My Files</string>
+    <string name="nav_settings">Settings</string>
+    <string name="action_import_pdf">Select PDFs</string>
+    <string name="action_import_images">Photos to PDF</string>
+    <string name="action_try_sample">Try Demo Lecture</string>
+    <string name="action_export_pdf">Create Printable PDF</string>
+    <string name="action_print">Print</string>
+    <string name="action_share">Share</string>
+    <string name="action_save_copy">Save to Device</string>
+    <string name="action_preview">Preview</string>
+    <string name="action_delete">Delete</string>
+    <string name="action_rename">Rename</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_confirm">Save</string>
+    <string name="section_quick_presets">Printable Presets</string>
+    <string name="section_recent_files">Recent Printable PDFs</string>
+    <string name="empty_files_title">No printable PDFs yet</string>
+    <string name="empty_files_body">Select one or multiple lecture PDFs or try the demo lecture to build your first multi-slide printable A4 sheet.</string>
+    <string name="privacy_badge">100% On-Device &amp; Private — Processed on your phone</string>
+    <string name="error_load_pdf">Could not open this PDF. Please check the file and try again.</string>
+    <string name="error_export_pdf">Export failed. Please try again with fewer pages or lower DPI.</string>
+</resources>

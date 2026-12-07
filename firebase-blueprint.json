@@ -1,0 +1,246 @@
+{
+  "entities": {
+    "UserAccount": {
+      "title": "UserAccount",
+      "description": "Authenticated student account storing server-enforced free conversion quota and admin-granted Premium expiry.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID matching the document ID."
+        },
+        "email": {
+          "type": "string",
+          "description": "Verified Google account email."
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Display name shown in profile and admin panel."
+        },
+        "freeConversionsLeft": {
+          "type": "integer",
+          "description": "Remaining free PDF conversions (starts at 2; users may only decrement by 1 down to 0)."
+        },
+        "totalConversions": {
+          "type": "integer",
+          "description": "Total completed printable PDF conversions."
+        },
+        "premiumUntilMs": {
+          "type": "integer",
+          "description": "Epoch milliseconds until which Premium is active. Writable only by Admin."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Account creation timestamp written with FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last update timestamp written with FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "email",
+        "displayName",
+        "freeConversionsLeft",
+        "totalConversions",
+        "premiumUntilMs",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PaymentRequest": {
+      "title": "PaymentRequest",
+      "description": "Manual UPI payment screenshot (showing UTR / Transaction ID) submitted by a user for Admin approval.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the paying user."
+        },
+        "userEmail": {
+          "type": "string",
+          "description": "Email of the paying user."
+        },
+        "userName": {
+          "type": "string",
+          "description": "Display name of the paying user."
+        },
+        "amountInr": {
+          "type": "integer",
+          "description": "Plan price in INR at submission time."
+        },
+        "durationDays": {
+          "type": "integer",
+          "description": "Premium validity duration in days (default 30)."
+        },
+        "proofImageBase64": {
+          "type": "string",
+          "description": "Compressed JPEG payment screenshot encoded as Base64."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "approved", "rejected"],
+          "description": "Review state; must start as pending and may only be changed by Admin."
+        },
+        "rejectionReason": {
+          "type": "string",
+          "description": "Optional reason written by Admin if rejected."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Submission timestamp written with FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last update timestamp written with FieldValue.serverTimestamp()."
+        },
+        "decidedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp when Admin approved or rejected the request."
+        }
+      },
+      "required": [
+        "userId",
+        "userEmail",
+        "userName",
+        "amountInr",
+        "durationDays",
+        "proofImageBase64",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AppPricingConfig": {
+      "title": "AppPricingConfig",
+      "description": "Live UPI ID, price, QR image, and support email editable from the in-app Admin Panel.",
+      "type": "object",
+      "properties": {
+        "upiId": {
+          "type": "string",
+          "description": "Merchant UPI ID for manual payments."
+        },
+        "payeeName": {
+          "type": "string",
+          "description": "Payee display name shown in UPI apps."
+        },
+        "priceInr": {
+          "type": "integer",
+          "description": "Current Premium price in INR."
+        },
+        "originalPriceInr": {
+          "type": "integer",
+          "description": "Strikethrough original price in INR."
+        },
+        "durationDays": {
+          "type": "integer",
+          "description": "Validity length of Premium plan in days."
+        },
+        "freePageLimit": {
+          "type": "integer",
+          "description": "Maximum pages allowed per conversion on Free plan."
+        },
+        "premiumPageLimit": {
+          "type": "integer",
+          "description": "Maximum pages allowed per conversion on Premium plan."
+        },
+        "supportEmail": {
+          "type": "string",
+          "description": "Support email displayed in Help screen."
+        },
+        "customQrBase64": {
+          "type": "string",
+          "description": "Optional custom UPI QR code JPEG encoded as Base64."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last config update timestamp written with FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "upiId",
+        "payeeName",
+        "priceInr",
+        "originalPriceInr",
+        "durationDays",
+        "freePageLimit",
+        "premiumPageLimit",
+        "supportEmail",
+        "updatedAt"
+      ]
+    },
+    "DeviceQuotaRecord": {
+      "title": "DeviceQuotaRecord",
+      "description": "Privacy-safe SHA-256 device quota counter preventing multi-Gmail free trial farming on the same physical phone.",
+      "type": "object",
+      "properties": {
+        "deviceHash": {
+          "type": "string",
+          "description": "64-character SHA-256 hex digest of the app-scoped Android ID."
+        },
+        "freeConversionsUsed": {
+          "type": "integer",
+          "description": "Total free conversions consumed on this device (0..2, strictly monotonic)."
+        },
+        "firstUid": {
+          "type": "string",
+          "description": "First Firebase Auth UID that used a free conversion on this device."
+        },
+        "lastUid": {
+          "type": "string",
+          "description": "Most recent Firebase Auth UID that used a free conversion on this device."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["deviceHash", "freeConversionsUsed", "firstUid", "lastUid", "createdAt", "updatedAt"]
+    },
+    "AdminMarker": {
+      "title": "AdminMarker",
+      "description": "Optional secondary admin registry marker document.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "description": "Admin email."
+        }
+      },
+      "required": ["email"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserAccount" },
+      "description": "Per-user quota and Premium entitlement record."
+    },
+    "/devices/{deviceHash}": {
+      "schema": { "$ref": "#/entities/DeviceQuotaRecord" },
+      "description": "Per-device free trial counter blocking multi-Gmail abuse while preserving Premium access."
+    },
+    "/paymentRequests/{requestId}": {
+      "schema": { "$ref": "#/entities/PaymentRequest" },
+      "description": "Screenshot-only UPI payment submissions awaiting Admin review."
+    },
+    "/appConfig/{configId}": {
+      "schema": { "$ref": "#/entities/AppPricingConfig" },
+      "description": "Global pricing, UPI ID, and custom QR configuration (document id: pricing)."
+    },
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/AdminMarker" },
+      "description": "Optional additional admin UIDs."
+    }
+  }
+}

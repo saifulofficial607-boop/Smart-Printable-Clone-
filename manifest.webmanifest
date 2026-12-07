@@ -1,0 +1,17 @@
+{
+  "name": "Smart Printable",
+  "short_name": "Smart Printable",
+  "description": "Convert dark coaching PDFs & lecture slides into clean, Xerox-ready multi-slide printable sheets.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#F4F7FB",
+  "theme_color": "#1D4ED8",
+  "icons": [
+    {
+      "src": "./app/src/main/res/drawable/ic_smart_printable_app_logo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

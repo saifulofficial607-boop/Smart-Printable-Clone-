@@ -25,8 +25,10 @@ import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -44,7 +46,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
@@ -99,7 +100,6 @@ class MainActivity : ComponentActivity() {
             val settings by prefsRepo.settingsFlow.collectAsStateWithLifecycle(initialValue = UserSettings())
             val useDarkTheme = when (settings.themeMode) {
                 ThemeMode.SYSTEM -> isSystemInDarkTheme()
-                ThemeMode.LIGHT -> false
                 ThemeMode.DARK -> true
             }
 
@@ -333,21 +333,38 @@ private fun SmartPrintableApp(
     val showBottomBar = currentRoute in setOf(ROUTE_HOME, ROUTE_FILES, ROUTE_PROFILE, ROUTE_SETTINGS)
     val totalSavedBytes = remember(convertedFiles) { convertedFiles.sumOf { it.fileSizeBytes } }
 
+    // Navigate between bottom-bar tabs while keeping true previous-screen back history
+    fun navigateToTab(route: String) {
+        if (currentRoute == route) return
+        if (navController.previousBackStackEntry?.destination?.route == route) {
+            navController.popBackStack()
+        } else {
+            navController.navigate(route) {
+                launchSingleTop = true
+            }
+        }
+    }
+
+    val navItemColors = NavigationBarItemDefaults.colors(
+        selectedIconColor = MaterialTheme.colorScheme.primary,
+        selectedTextColor = MaterialTheme.colorScheme.primary,
+        indicatorColor = MaterialTheme.colorScheme.primaryContainer,
+        unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+        unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
+    )
+
     Scaffold(
         modifier = Modifier.fillMaxSize(),
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
         bottomBar = {
             if (showBottomBar) {
-                NavigationBar {
+                NavigationBar(
+                    containerColor = MaterialTheme.colorScheme.surface,
+                    contentColor = MaterialTheme.colorScheme.onSurface
+                ) {
                     NavigationBarItem(
                         selected = currentRoute == ROUTE_HOME,
-                        onClick = {
-                            navController.navigate(ROUTE_HOME) {
-                                popUpTo(navController.graph.findStartDestination().id) { saveState = true }
-                                launchSingleTop = true
-                                restoreState = true
-                            }
-                        },
+                        onClick = { navigateToTab(ROUTE_HOME) },
                         icon = {
                             Icon(
                                 if (currentRoute == ROUTE_HOME) Icons.Filled.Home else Icons.Outlined.Home,
@@ -355,17 +372,12 @@ private fun SmartPrintableApp(
                             )
                         },
                         label = { Text("Home") },
+                        colors = navItemColors,
                         modifier = Modifier.testTag("nav_home")
                     )
                     NavigationBarItem(
                         selected = currentRoute == ROUTE_FILES,
-                        onClick = {
-                            navController.navigate(ROUTE_FILES) {
-                                popUpTo(navController.graph.findStartDestination().id) { saveState = true }
-                                launchSingleTop = true
-                                restoreState = true
-                            }
-                        },
+                        onClick = { navigateToTab(ROUTE_FILES) },
                         icon = {
                             Icon(
                                 if (currentRoute == ROUTE_FILES) Icons.Filled.Folder else Icons.Outlined.Folder,
@@ -373,17 +385,12 @@ private fun SmartPrintableApp(
                             )
                         },
                         label = { Text("My Files") },
+                        colors = navItemColors,
                         modifier = Modifier.testTag("nav_files")
                     )
                     NavigationBarItem(
                         selected = currentRoute == ROUTE_PROFILE,
-                        onClick = {
-                            navController.navigate(ROUTE_PROFILE) {
-                                popUpTo(navController.graph.findStartDestination().id) { saveState = true }
-                                launchSingleTop = true
-                                restoreState = true
-                            }
-                        },
+                        onClick = { navigateToTab(ROUTE_PROFILE) },
                         icon = {
                             BadgedBox(
                                 badge = {
@@ -399,17 +406,12 @@ private fun SmartPrintableApp(
                             }
                         },
                         label = { Text("Profile") },
+                        colors = navItemColors,
                         modifier = Modifier.testTag("nav_profile")
                     )
                     NavigationBarItem(
                         selected = currentRoute == ROUTE_SETTINGS,
-                        onClick = {
-                            navController.navigate(ROUTE_SETTINGS) {
-                                popUpTo(navController.graph.findStartDestination().id) { saveState = true }
-                                launchSingleTop = true
-                                restoreState = true
-                            }
-                        },
+                        onClick = { navigateToTab(ROUTE_SETTINGS) },
                         icon = {
                             Icon(
                                 if (currentRoute == ROUTE_SETTINGS) Icons.Filled.Settings else Icons.Outlined.Settings,
@@ -417,6 +419,7 @@ private fun SmartPrintableApp(
                             )
                         },
                         label = { Text("Settings") },
+                        colors = navItemColors,
                         modifier = Modifier.testTag("nav_settings")
                     )
                 }
@@ -444,13 +447,7 @@ private fun SmartPrintableApp(
                     onPrintFile = { PdfActionHelper.printPdfFile(context, File(it.filePath), it.title) },
                     onShareFile = { PdfActionHelper.sharePdfFile(context, File(it.filePath), it.title) },
                     onSaveCopyFile = { launchSaveCopy(it) },
-                    onViewAllFiles = {
-                        navController.navigate(ROUTE_FILES) {
-                            popUpTo(navController.graph.findStartDestination().id) { saveState = true }
-                            launchSingleTop = true
-                            restoreState = true
-                        }
-                    },
+                    onViewAllFiles = { navigateToTab(ROUTE_FILES) },
                     modifier = Modifier.padding(innerPadding)
                 )
             }
@@ -544,6 +541,17 @@ private fun SmartPrintableApp(
                     onMovePage = viewModel::movePage,
                     quotaInfoLabel = quotaLabel,
                     onExportPdf = viewModel::exportPrintablePdf,
+                    onOpenPdf = { exported ->
+                        viewModel.dismissExportSuccess()
+                        openViewer(exported)
+                    },
+                    onShareWhatsApp = { exported ->
+                        PdfActionHelper.sharePdfToWhatsApp(context, File(exported.filePath), exported.title)
+                    },
+                    onSharePdf = { exported ->
+                        PdfActionHelper.sharePdfFile(context, File(exported.filePath), exported.title)
+                    },
+                    onDismissExportSheet = viewModel::dismissExportSuccess,
                     onBackToHome = {
                         viewModel.dismissExportSuccess()
                         navController.navigate(ROUTE_HOME) {

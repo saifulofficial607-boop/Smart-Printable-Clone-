@@ -590,18 +590,49 @@ object PdfActionHelper {
 
     fun sharePdfFile(context: Context, file: File, title: String) {
         if (!file.exists()) return
-        val contentUri = FileProvider.getUriForFile(
-            context,
-            "${context.packageName}.fileprovider",
-            file
-        )
-        val intent = Intent(Intent.ACTION_SEND).apply {
-            type = "application/pdf"
-            putExtra(Intent.EXTRA_STREAM, contentUri)
-            putExtra(Intent.EXTRA_SUBJECT, "$title.pdf")
-            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        runCatching {
+            val contentUri = FileProvider.getUriForFile(
+                context,
+                "${context.packageName}.fileprovider",
+                file
+            )
+            val intent = Intent(Intent.ACTION_SEND).apply {
+                type = "application/pdf"
+                putExtra(Intent.EXTRA_STREAM, contentUri)
+                putExtra(Intent.EXTRA_SUBJECT, "$title.pdf")
+                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            }
+            context.startActivity(Intent.createChooser(intent, "Share Printable PDF"))
         }
-        context.startActivity(Intent.createChooser(intent, "Share Printable PDF"))
+    }
+
+    fun sharePdfToWhatsApp(context: Context, file: File, title: String) {
+        if (!file.exists()) return
+        val contentUri = runCatching {
+            FileProvider.getUriForFile(
+                context,
+                "${context.packageName}.fileprovider",
+                file
+            )
+        }.getOrNull() ?: return
+
+        val whatsappPackages = listOf("com.whatsapp", "com.whatsapp.w4b")
+        for (pkg in whatsappPackages) {
+            val intent = Intent(Intent.ACTION_SEND).apply {
+                type = "application/pdf"
+                setPackage(pkg)
+                putExtra(Intent.EXTRA_STREAM, contentUri)
+                putExtra(Intent.EXTRA_SUBJECT, "$title.pdf")
+                putExtra(Intent.EXTRA_TEXT, "$title.pdf — Created with Smart Printable")
+                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            }
+            if (intent.resolveActivity(context.packageManager) != null) {
+                val launched = runCatching { context.startActivity(intent) }.isSuccess
+                if (launched) return
+            }
+        }
+        // Fallback cleanly to system share sheet if WhatsApp is not installed
+        sharePdfFile(context, file, title)
     }
 
     suspend fun copyFileToSafUri(context: Context, sourceFile: File, targetUri: Uri): Boolean =

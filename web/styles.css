@@ -1,42 +1,42 @@
 :root {
-  --primary: #1D4ED8;
-  --primary-dark: #1E3A8A;
-  --primary-soft: #EFF6FF;
-  --accent: #10B981;
-  --accent-dark: #059669;
-  --accent-soft: #ECFDF5;
+  --primary: #E83E8C;
+  --primary-dark: #C92B72;
+  --primary-soft: #FFE3EE;
+  --accent: #1FA971;
+  --accent-dark: #168759;
+  --accent-soft: #E4F7EF;
   --warning: #D97706;
   --warning-soft: #FFFBEB;
-  --danger: #DC2626;
-  --danger-soft: #FEF2F2;
-  --bg: #F4F7FB;
+  --danger: #D9364F;
+  --danger-soft: #FCE8EC;
+  --bg: #FFF4F8;
   --surface: #FFFFFF;
-  --surface-2: #F8FAFC;
-  --text: #0F172A;
-  --muted: #475569;
-  --border: #E2E8F0;
-  --shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+  --surface-2: #FCEBF2;
+  --text: #24212A;
+  --muted: #77717B;
+  --border: #F3D1E0;
+  --shadow: 0 8px 24px rgba(232, 62, 140, 0.08);
   --radius: 20px;
 }
 
 [data-theme="dark"] {
-  --primary: #60A5FA;
-  --primary-dark: #2563EB;
-  --primary-soft: rgba(59, 130, 246, 0.16);
-  --accent: #34D399;
-  --accent-dark: #10B981;
-  --accent-soft: rgba(16, 185, 129, 0.16);
+  --primary: #FF6FAE;
+  --primary-dark: #E83E8C;
+  --primary-soft: rgba(232, 62, 140, 0.2);
+  --accent: #3DD598;
+  --accent-dark: #1FA971;
+  --accent-soft: rgba(31, 169, 113, 0.18);
   --warning: #FBBF24;
   --warning-soft: rgba(245, 158, 11, 0.16);
-  --danger: #F87171;
-  --danger-soft: rgba(239, 68, 68, 0.16);
-  --bg: #0B1120;
-  --surface: #111827;
-  --surface-2: #1E293B;
-  --text: #F8FAFC;
-  --muted: #94A3B8;
-  --border: #273449;
-  --shadow: 0 8px 28px rgba(0, 0, 0, 0.35);
+  --danger: #FF7A8F;
+  --danger-soft: rgba(217, 54, 79, 0.18);
+  --bg: #130F16;
+  --surface: #1D1722;
+  --surface-2: #2A2131;
+  --text: #FDF7FA;
+  --muted: #B8AABF;
+  --border: #3B2F44;
+  --shadow: 0 8px 28px rgba(0, 0, 0, 0.4);
 }
 
 * {
@@ -141,12 +141,12 @@ body {
 }
 
 .hero-card {
-  background: linear-gradient(135deg, #1E3A8A 0%, #1D4ED8 60%, #059669 100%);
+  background: linear-gradient(135deg, #C92B72 0%, #E83E8C 60%, #F06292 100%);
   color: #FFFFFF;
   border: none;
   border-radius: 24px;
   padding: 24px 20px;
-  box-shadow: 0 14px 32px rgba(29, 78, 216, 0.25);
+  box-shadow: 0 14px 32px rgba(232, 62, 140, 0.25);
 }
 
 .hero-card h2 { font-size: 22px; font-weight: 800; margin-bottom: 6px; }

@@ -100,7 +100,7 @@ fun SettingsScreen(
             item {
                 SettingsSectionCard(
                     title = "App Appearance",
-                    subtitle = "Choose light, dark, or match your phone theme"
+                    subtitle = "Match your phone theme or switch to Dark mode"
                 ) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),

@@ -121,7 +121,6 @@ enum class ExportDpi(val label: String, val dpi: Int, val subtitle: String) {
 
 enum class ThemeMode(val label: String) {
     SYSTEM("System"),
-    LIGHT("Light"),
     DARK("Dark")
 }
 

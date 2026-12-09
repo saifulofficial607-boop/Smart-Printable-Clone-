@@ -119,18 +119,15 @@ fun HomeScreen(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Surface(
                             shape = RoundedCornerShape(12.dp),
-                            color = Color.White,
-                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                            color = MaterialTheme.colorScheme.primary,
                             shadowElevation = 2.dp,
                             modifier = Modifier.size(44.dp)
                         ) {
                             Image(
                                 painter = painterResource(id = R.drawable.ic_smart_printable_app_logo),
                                 contentDescription = "Smart Printable logo",
-                                contentScale = ContentScale.Fit,
-                                modifier = Modifier
-                                    .fillMaxSize()
-                                    .padding(3.dp)
+                                contentScale = ContentScale.Crop,
+                                modifier = Modifier.fillMaxSize()
                             )
                         }
                         Spacer(modifier = Modifier.width(10.dp))
@@ -249,7 +246,7 @@ fun HomeScreen(
                                     color = when {
                                         isPending -> Color(0xFF78350F)
                                         isRejected -> MaterialTheme.colorScheme.onErrorContainer
-                                        else -> Color(0xFFDBEAFE)
+                                        else -> Color(0xFFFFE3EE)
                                     }
                                 )
                             }
@@ -267,101 +264,94 @@ fun HomeScreen(
                 }
             }
 
-            // Bright Modern Academic Cobalt Hero Card
+            // Premium Pale-Pink Hero Card (Clean, Minimal, High-Contrast Pink CTA)
             item {
                 Card(
                     modifier = Modifier.fillMaxWidth(),
                     shape = MaterialTheme.shapes.large,
-                    elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)
+                    colors = CardDefaults.cardColors(
+                        containerColor = MaterialTheme.colorScheme.primaryContainer
+                    ),
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.22f)),
+                    elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
                 ) {
-                    Box(
+                    Column(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .background(
-                                Brush.linearGradient(
-                                    colors = listOf(
-                                        Color(0xFF1D4ED8),
-                                        Color(0xFF2563EB),
-                                        Color(0xFF0284C7)
-                                    )
-                                )
-                            )
+                            .padding(20.dp)
                     ) {
-                        Column(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(18.dp)
+                        Surface(
+                            shape = RoundedCornerShape(8.dp),
+                            color = MaterialTheme.colorScheme.surface.copy(alpha = 0.85f)
                         ) {
-                            Surface(
-                                shape = RoundedCornerShape(8.dp),
-                                color = Color(0x2EFFFFFF)
-                            ) {
-                                Text(
-                                    text = "MULTI-PDF · SMART B&W · ZERO HASSLE",
-                                    style = MaterialTheme.typography.labelSmall,
-                                    fontWeight = FontWeight.Bold,
-                                    color = Color.White,
-                                    modifier = Modifier.padding(horizontal = 9.dp, vertical = 4.dp)
+                            Text(
+                                text = "MULTI-PDF · SMART B&W · ZERO HASSLE",
+                                style = MaterialTheme.typography.labelSmall,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.padding(horizontal = 9.dp, vertical = 4.dp)
+                            )
+                        }
+                        Spacer(modifier = Modifier.height(10.dp))
+                        Text(
+                            text = "Combine Lecture PDFs.\nPrint More on Fewer Pages.",
+                            style = MaterialTheme.typography.headlineSmall,
+                            fontWeight = FontWeight.ExtraBold,
+                            color = MaterialTheme.colorScheme.onPrimaryContainer
+                        )
+                        Spacer(modifier = Modifier.height(6.dp))
+                        Text(
+                            text = "Ideal for Physics Wallah, Next Topper & online classes. Clean dark boards, pick pages, and cut print shop costs by up to 83%.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.85f)
+                        )
+                        Spacer(modifier = Modifier.height(16.dp))
+
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            Button(
+                                onClick = { onImportPdf(null) },
+                                modifier = Modifier
+                                    .weight(1.35f)
+                                    .height(48.dp)
+                                    .testTag("import_pdf_button"),
+                                shape = RoundedCornerShape(14.dp),
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = MaterialTheme.colorScheme.primary,
+                                    contentColor = MaterialTheme.colorScheme.onPrimary
                                 )
-                            }
-                            Spacer(modifier = Modifier.height(10.dp))
-                            Text(
-                                text = "Combine Lecture PDFs.\nPrint More on Fewer Pages.",
-                                style = MaterialTheme.typography.headlineSmall,
-                                fontWeight = FontWeight.ExtraBold,
-                                color = Color.White
-                            )
-                            Spacer(modifier = Modifier.height(6.dp))
-                            Text(
-                                text = "Ideal for Physics Wallah, Next Topper & online classes. Clean dark boards, pick pages, and cut print shop costs by up to 83%.",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = Color(0xFFE0F2FE)
-                            )
-                            Spacer(modifier = Modifier.height(16.dp))
-
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.spacedBy(10.dp)
                             ) {
-                                Button(
-                                    onClick = { onImportPdf(null) },
-                                    modifier = Modifier
-                                        .weight(1.35f)
-                                        .height(48.dp)
-                                        .testTag("import_pdf_button"),
-                                    shape = RoundedCornerShape(12.dp),
-                                    colors = ButtonDefaults.buttonColors(
-                                        containerColor = Color.White,
-                                        contentColor = Color(0xFF1D4ED8)
-                                    )
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Filled.PictureAsPdf,
-                                        contentDescription = null,
-                                        modifier = Modifier.size(18.dp)
-                                    )
-                                    Spacer(modifier = Modifier.width(6.dp))
-                                    Text("Select PDFs", fontWeight = FontWeight.Bold)
-                                }
+                                Icon(
+                                    imageVector = Icons.Filled.PictureAsPdf,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(18.dp)
+                                )
+                                Spacer(modifier = Modifier.width(6.dp))
+                                Text("Select PDFs", fontWeight = FontWeight.Bold)
+                            }
 
-                                OutlinedButton(
-                                    onClick = { onImportImages(null) },
-                                    modifier = Modifier
-                                        .weight(0.95f)
-                                        .height(48.dp)
-                                        .testTag("import_images_button"),
-                                    shape = RoundedCornerShape(12.dp),
-                                    border = BorderStroke(1.2.dp, Color(0xBBFFFFFF)),
-                                    colors = ButtonDefaults.outlinedButtonColors(contentColor = Color.White)
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Filled.Image,
-                                        contentDescription = null,
-                                        modifier = Modifier.size(18.dp)
-                                    )
-                                    Spacer(modifier = Modifier.width(6.dp))
-                                    Text("Photos", fontWeight = FontWeight.SemiBold)
-                                }
+                            OutlinedButton(
+                                onClick = { onImportImages(null) },
+                                modifier = Modifier
+                                    .weight(0.95f)
+                                    .height(48.dp)
+                                    .testTag("import_images_button"),
+                                shape = RoundedCornerShape(14.dp),
+                                border = BorderStroke(1.2.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.55f)),
+                                colors = ButtonDefaults.outlinedButtonColors(
+                                    containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.75f),
+                                    contentColor = MaterialTheme.colorScheme.primary
+                                )
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Filled.Image,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(18.dp)
+                                )
+                                Spacer(modifier = Modifier.width(6.dp))
+                                Text("Photos", fontWeight = FontWeight.SemiBold)
                             }
                         }
                     }

@@ -11,15 +11,15 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 
 private val StudioLightColorScheme = lightColorScheme(
-    primary = CobaltPrimary,
+    primary = PinkPrimary,
     onPrimary = Color.White,
-    primaryContainer = CobaltSoft,
-    onPrimaryContainer = CobaltOnContainer,
-    secondary = StudyEmerald,
+    primaryContainer = PinkSurfaceContainer,
+    onPrimaryContainer = PinkOnContainer,
+    secondary = SuccessGreen,
     onSecondary = Color.White,
-    secondaryContainer = StudyEmeraldLight,
-    onSecondaryContainer = StudyEmeraldDark,
-    tertiary = WarmAmber,
+    secondaryContainer = SuccessGreenSoft,
+    onSecondaryContainer = SuccessGreenDark,
+    tertiary = PinkDeep,
     onTertiary = Color.White,
     tertiaryContainer = WarmAmberSoft,
     onTertiaryContainer = WarmAmberDark,
@@ -34,7 +34,7 @@ private val StudioLightColorScheme = lightColorScheme(
     error = ErrorRed,
     onError = Color.White,
     errorContainer = ErrorRedSoft,
-    onErrorContainer = Color(0xFF7F1D1D)
+    onErrorContainer = Color(0xFF8A172B)
 )
 
 private val StudioDarkColorScheme = darkColorScheme(
@@ -58,16 +58,16 @@ private val StudioDarkColorScheme = darkColorScheme(
     onSurfaceVariant = DarkMutedText,
     surfaceContainerHigh = DarkSurfaceHigh,
     outline = DarkOutline,
-    outlineVariant = Color(0xFF263348),
+    outlineVariant = DarkOutlineVariant,
     error = DarkErrorRed,
-    onError = Color(0xFF450A0A),
+    onError = Color(0xFF4A0714),
     errorContainer = DarkErrorContainer,
-    onErrorContainer = Color(0xFFFECACA)
+    onErrorContainer = Color(0xFFFFD8DF)
 )
 
 val SmartPrintableShapes = Shapes(
-    extraSmall = RoundedCornerShape(6.dp),
-    small = RoundedCornerShape(10.dp),
+    extraSmall = RoundedCornerShape(8.dp),
+    small = RoundedCornerShape(12.dp),
     medium = RoundedCornerShape(16.dp),
     large = RoundedCornerShape(22.dp),
     extraLarge = RoundedCornerShape(28.dp)

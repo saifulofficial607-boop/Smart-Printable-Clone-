@@ -2,6 +2,7 @@ package com.example.ui.screens
 
 import android.graphics.Bitmap
 import android.widget.Toast
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -112,6 +113,8 @@ fun AdminPanelScreen(
 ) {
     var activeTab by remember { mutableIntStateOf(0) }
     val pendingCount = remember(allRequests) { allRequests.count { it.status == "pending" } }
+
+    BackHandler(onBack = onBack)
 
     val tabs = listOf(
         "Requests${if (pendingCount > 0) " ($pendingCount)" else ""}" to Icons.Filled.ReceiptLong,
@@ -383,7 +386,7 @@ private fun AdminRequestsTab(
                                         .testTag("admin_approve_btn_${req.id}"),
                                     shape = RoundedCornerShape(12.dp),
                                     colors = ButtonDefaults.buttonColors(
-                                        containerColor = Color(0xFF059669),
+                                        containerColor = Color(0xFF1FA971),
                                         contentColor = Color.White
                                     )
                                 ) {
@@ -537,20 +540,20 @@ private fun AdminEarningsTab(
         Card(
             modifier = Modifier.fillMaxWidth(),
             shape = MaterialTheme.shapes.large,
-            colors = CardDefaults.cardColors(containerColor = Color(0xFF1D4ED8))
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primary)
         ) {
             Column(modifier = Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text("All-Time Verified Revenue", style = MaterialTheme.typography.labelMedium, color = Color(0xFFBFDBFE))
+                Text("All-Time Verified Revenue", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.85f))
                 Text(
                     text = "₹$allTimeRev",
                     style = MaterialTheme.typography.displaySmall,
                     fontWeight = FontWeight.ExtraBold,
-                    color = Color.White
+                    color = MaterialTheme.colorScheme.onPrimary
                 )
                 Text(
                     text = "${approved.size} approved payments · $activePremiumCount active Premium students",
                     style = MaterialTheme.typography.bodySmall,
-                    color = Color(0xFFE0F2FE)
+                    color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.9f)
                 )
             }
         }

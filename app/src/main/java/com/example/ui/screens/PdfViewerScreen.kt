@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -69,6 +70,8 @@ fun PdfViewerScreen(
 ) {
     var scale by remember(state.currentPage) { mutableFloatStateOf(1f) }
     var offset by remember(state.currentPage) { mutableStateOf(Offset.Zero) }
+
+    BackHandler(onBack = onBack)
 
     val entity = state.entity
 

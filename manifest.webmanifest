@@ -4,8 +4,8 @@
   "description": "Convert dark coaching PDFs & lecture slides into clean, Xerox-ready multi-slide printable sheets.",
   "start_url": "./",
   "display": "standalone",
-  "background_color": "#F4F7FB",
-  "theme_color": "#1D4ED8",
+  "background_color": "#FFF4F8",
+  "theme_color": "#E83E8C",
   "icons": [
     {
       "src": "./app/src/main/res/drawable/ic_smart_printable_app_logo.png",

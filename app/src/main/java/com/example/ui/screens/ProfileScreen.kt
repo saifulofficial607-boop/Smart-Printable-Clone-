@@ -183,7 +183,7 @@ fun ProfileScreen(
                             .testTag("open_admin_panel_card")
                             .clickable(onClick = onOpenAdminPanel),
                         shape = MaterialTheme.shapes.large,
-                        colors = CardDefaults.cardColors(containerColor = Color(0xFF1D4ED8))
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primary)
                     ) {
                         Row(
                             modifier = Modifier
@@ -215,7 +215,7 @@ fun ProfileScreen(
                                 Text(
                                     text = "Approve UPI screenshots, view earnings & update QR/price",
                                     style = MaterialTheme.typography.bodySmall,
-                                    color = Color(0xFFDBEAFE)
+                                    color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.9f)
                                 )
                             }
                             if (pendingAdminRequestsCount > 0) {

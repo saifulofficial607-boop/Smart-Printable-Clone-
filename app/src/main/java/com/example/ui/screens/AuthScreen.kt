@@ -96,18 +96,15 @@ fun AuthScreen(
                 ) {
                     Surface(
                         shape = RoundedCornerShape(16.dp),
-                        color = Color.White,
-                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                        color = MaterialTheme.colorScheme.primary,
                         shadowElevation = 4.dp,
                         modifier = Modifier.size(56.dp)
                     ) {
                         Image(
                             painter = painterResource(id = R.drawable.ic_smart_printable_app_logo),
                             contentDescription = "Smart Printable logo",
-                            contentScale = ContentScale.Fit,
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .padding(4.dp)
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier.fillMaxSize()
                         )
                     }
                     Column {
@@ -125,51 +122,45 @@ fun AuthScreen(
                     }
                 }
 
-                // Visual Hero Banner
+                // Clean Pale-Pink Visual Hero Banner
                 Card(
                     modifier = Modifier.fillMaxWidth(),
                     shape = MaterialTheme.shapes.large,
-                    elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)
+                    colors = CardDefaults.cardColors(
+                        containerColor = MaterialTheme.colorScheme.primaryContainer
+                    ),
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.22f)),
+                    elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
                 ) {
-                    Box(
+                    Column(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .background(
-                                Brush.linearGradient(
-                                    colors = listOf(
-                                        Color(0xFF1D4ED8),
-                                        Color(0xFF2563EB),
-                                        Color(0xFF0284C7)
-                                    )
-                                )
-                            )
-                            .padding(20.dp)
+                            .padding(20.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Surface(
-                                shape = RoundedCornerShape(8.dp),
-                                color = Color(0x2EFFFFFF)
-                            ) {
-                                Text(
-                                    text = "BUILT FOR BOARD & COACHING STUDENTS",
-                                    style = MaterialTheme.typography.labelSmall,
-                                    fontWeight = FontWeight.Bold,
-                                    color = Color.White,
-                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
-                                )
-                            }
+                        Surface(
+                            shape = RoundedCornerShape(8.dp),
+                            color = MaterialTheme.colorScheme.surface.copy(alpha = 0.85f)
+                        ) {
                             Text(
-                                text = "Combine Lecture PDFs & Print Smarter in 4 Steps",
-                                style = MaterialTheme.typography.titleLarge,
-                                color = Color.White,
-                                fontWeight = FontWeight.ExtraBold
-                            )
-                            Text(
-                                text = "Clean dark smart-boards, merge multiple backlog PDFs, and print 4–12 crisp slides on a single A4 page.",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = Color(0xFFE0F2FE)
+                                text = "BUILT FOR BOARD & COACHING STUDENTS",
+                                style = MaterialTheme.typography.labelSmall,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
                             )
                         }
+                        Text(
+                            text = "Combine Lecture PDFs & Print Smarter in 4 Steps",
+                            style = MaterialTheme.typography.titleLarge,
+                            color = MaterialTheme.colorScheme.onPrimaryContainer,
+                            fontWeight = FontWeight.ExtraBold
+                        )
+                        Text(
+                            text = "Clean dark smart-boards, merge multiple backlog PDFs, and print 4–12 crisp slides on a single A4 page.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.85f)
+                        )
                     }
                 }
 
